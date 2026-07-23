@@ -1,186 +1,274 @@
 <!DOCTYPE html>
 <html>
 <head>
+
 <meta charset="UTF-8">
-<title>Sined3D STL Editor</title>
+
+<title>Sined3D STL Editor V2</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/loaders/STLLoader.js"></script>
 
 <style>
+
 body{
-    margin:0;
-    background:#111;
-    color:white;
-    font-family:Arial;
-    text-align:center;
+margin:0;
+background:#111;
+color:white;
+font-family:Arial;
+text-align:center;
 }
 
 h1{
-    color:#00ff99;
+color:#00ff99;
 }
 
 #menu{
-    padding:15px;
-    background:#222;
-}
-
-input{
-    margin:10px;
-}
-
-#viewer{
-    width:100%;
-    height:80vh;
+background:#222;
+padding:15px;
 }
 
 button{
-    background:#00ff99;
-    border:0;
-    padding:10px 20px;
-    border-radius:8px;
-    cursor:pointer;
+background:#00ff99;
+border:none;
+padding:10px 15px;
+margin:5px;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
 }
+
+button:hover{
+background:#00cc77;
+}
+
+#viewer{
+width:100%;
+height:75vh;
+}
+
+#info{
+background:#222;
+padding:10px;
+font-size:16px;
+}
+
 </style>
 
 </head>
 
 <body>
 
-<h1>Sined3D STL Editor</h1>
+
+<h1>Sined3D STL Editor V2</h1>
+
 
 <div id="menu">
 
 <input type="file" id="file" accept=".stl">
 
-<button onclick="resetModel()">Resetar</button>
+<br>
+
+<button onclick="mudarCor()">
+Mudar Cor
+</button>
+
+
+<button onclick="removerModelo()">
+Remover STL
+</button>
+
 
 </div>
+
+
+<div id="info">
+Nenhum modelo carregado
+</div>
+
 
 <div id="viewer"></div>
 
 
 <script>
 
+
 let scene;
 let camera;
 let renderer;
 let controls;
-let model;
+
+let modelo=null;
+
 
 
 function iniciar(){
 
+
 scene = new THREE.Scene();
-scene.background = new THREE.Color(0x111111);
+
+scene.background =
+new THREE.Color(0x111111);
 
 
-camera = new THREE.PerspectiveCamera(
+
+camera =
+new THREE.PerspectiveCamera(
 45,
-window.innerWidth/window.innerHeight,
+window.innerWidth /
+(window.innerHeight*0.75),
 0.1,
-1000
+2000
 );
 
-camera.position.set(0,0,100);
 
 
-renderer = new THREE.WebGLRenderer({
+renderer =
+new THREE.WebGLRenderer({
 antialias:true
 });
 
+
 renderer.setSize(
 window.innerWidth,
-window.innerHeight*0.8
+window.innerHeight*0.75
 );
 
 
-document.getElementById("viewer")
-.appendChild(renderer.domElement);
+document
+.getElementById("viewer")
+.appendChild(
+renderer.domElement
+);
 
 
-controls = new THREE.OrbitControls(
+
+controls =
+new THREE.OrbitControls(
 camera,
 renderer.domElement
 );
 
 
-let luz = new THREE.DirectionalLight(
+
+let luz =
+new THREE.DirectionalLight(
 0xffffff,
 2
 );
 
-luz.position.set(1,1,1);
+
+luz.position.set(
+100,
+100,
+100
+);
+
 
 scene.add(luz);
 
 
-let luz2 = new THREE.AmbientLight(
+
+scene.add(
+new THREE.AmbientLight(
 0xffffff,
 0.5
+)
 );
 
-scene.add(luz2);
 
 
 animar();
 
+
 }
+
 
 
 function animar(){
 
+
 requestAnimationFrame(animar);
 
+
 controls.update();
+
 
 renderer.render(
 scene,
 camera
 );
 
+
 }
 
 
 
+iniciar();
 document.getElementById("file")
-.addEventListener("change",
-function(e){
-
-let arquivo=e.target.files[0];
-
-if(!arquivo)return;
+.addEventListener("change", function(e){
 
 
-let leitor=new FileReader();
+let arquivo = e.target.files[0];
 
 
-leitor.onload=function(event){
+if(!arquivo) return;
 
-let loader=new THREE.STLLoader();
+
+
+let leitor = new FileReader();
+
+
+
+leitor.onload = function(event){
+
+
+let loader = new THREE.STLLoader();
+
+
 
 let geometria =
-loader.parse(event.target.result);
+loader.parse(
+event.target.result
+);
 
 
-if(model){
-scene.remove(model);
+
+if(modelo){
+
+scene.remove(modelo);
+
 }
+
 
 
 let material =
 new THREE.MeshStandardMaterial({
-color:0x00ff99
+
+color:0x00ff99,
+
+metalness:0.2,
+
+roughness:0.6
+
 });
 
 
-model =
+
+modelo =
 new THREE.Mesh(
 geometria,
 material
 );
 
+
+
+scene.add(modelo);
+
+
+
+// calcula tamanho da peça
 
 geometria.computeBoundingBox();
 
@@ -189,10 +277,13 @@ let caixa =
 geometria.boundingBox;
 
 
+
 let tamanho =
 new THREE.Vector3();
 
+
 caixa.getSize(tamanho);
+
 
 
 let maior =
@@ -203,44 +294,124 @@ tamanho.z
 );
 
 
-model.scale.set(
-50/maior,
-50/maior,
-50/maior
+
+// ajusta a escala
+
+let escala =
+80 / maior;
+
+
+modelo.scale.set(
+escala,
+escala,
+escala
 );
 
 
-scene.add(model);
+
+// centraliza
+
+let centro =
+new THREE.Vector3();
+
+
+caixa.getCenter(
+centro
+);
+
+
+modelo.position.sub(
+centro
+);
+
+
+
+camera.position.set(
+0,
+0,
+120
+);
+
 
 
 controls.reset();
 
+
+
+document.getElementById("info")
+.innerHTML =
+
+"Modelo carregado<br>" +
+
+"Tamanho original aproximado:<br>" +
+
+"X: " + tamanho.x.toFixed(2) +
+" mm | " +
+
+"Y: " + tamanho.y.toFixed(2) +
+" mm | " +
+
+"Z: " + tamanho.z.toFixed(2) +
+" mm";
+
+
+
 };
 
 
-leitor.readAsArrayBuffer(arquivo);
+
+leitor.readAsArrayBuffer(
+arquivo
+);
 
 
 });
 
 
-function resetModel(){
 
-if(model){
 
-scene.remove(model);
-model=null;
+
+function mudarCor(){
+
+
+if(!modelo) return;
+
+
+modelo.material.color.set(
+Math.random() * 0xffffff
+);
+
 
 }
 
+
+
+
+
+function removerModelo(){
+
+
+if(modelo){
+
+scene.remove(modelo);
+
+modelo=null;
+
+
+document.getElementById("info")
+.innerHTML =
+"Nenhum modelo carregado";
+
 }
 
 
-iniciar();
+}
+
 
 
 </script>
 
 
 </body>
+
 </html>
