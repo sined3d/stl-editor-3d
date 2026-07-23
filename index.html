@@ -329,13 +329,24 @@ centro
 camera.position.set(
 0,
 0,
-120
+150
+);
+
+camera.lookAt(
+0,
+0,
+0
 );
 
 
-
 controls.reset();
+controls.target.set(
+0,
+0,
+0
+);
 
+controls.update();
 
 
 document.getElementById("info")
